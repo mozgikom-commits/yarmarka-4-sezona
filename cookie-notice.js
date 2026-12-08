@@ -1,30 +1,28 @@
-/* Cookie-плашка ярмарки «4 сезона» (приказ владельца 08.12.2026).
-   Плашка встроена в поток страницы (не fixed): сайт открывается в iframe Tilda T123,
-   который подстраивает высоту по postMessage. Position:fixed внутри iframe обрезал бы
-   документы и навигацию — поэтому плашка идёт последним блоком и не перекрывает их.
-   Показывается при каждом открытии страницы: ОК ничего не запоминает, cookie не ставим. */
+/* Cookie-плашка ярмарки «4 сезона» (приказ владельца 08.12.2026, переработка 08.12.2026 P0).
+   Компактное плавающее уведомление в правом нижнем углу видимой области (на телефоне — у нижнего края).
+
+   Почему плавающее и почему так работает в iframe Tilda:
+   сайт открывается в iframe блока T123 на 4сезона.online. Плашка стоит в потоке внутри iframe,
+   но `position: fixed` привязывает её к вьюпорту кадра — а вьюпорт кадра и есть видимая область
+   окна пользователя. Поэтому плашка не добавляет странице ни пикселя высоты, не создаёт пустых
+   областей под футером и не мешает прокрутке: T123 по-прежнему подстраивает iframe по высоте
+   документа (yarmarka-height от navigation.js), а сама плашка высоту документа не меняет.
+   Сообщать родителю новую высоту из-за плашки НЕ нужно — она в поток не входит.
+
+   Показывается при каждом открытии страницы: localStorage, sessionStorage и cookie не используются.
+   «ОК» только закрывает текущую плашку, на новой загрузке (и на каждой странице с документами)
+   она появляется снова. */
 
 (() => {
   'use strict';
 
-  const TEXT = 'Сайт использует файлы cookie. Все документы, размещённые на сайте, носят рекомендательный характер';
+  const TEXT = 'Сайт использует файлы cookie. Все документы, размещённые на сайте, носят ознакомительный характер';
   const BUTTON = 'ОК';
   const ID = 'cookie-notice';
-  let heightFrame = 0;
 
-  // Сообщаем родительскому iframe фактическую высоту: плашка добавляет строку внизу,
-  // иначе Tilda T123 обрежет её край.
-  function reportHeight() {
-    if (window.parent === window) return;
-    if (heightFrame) cancelAnimationFrame(heightFrame);
-    heightFrame = requestAnimationFrame(() => {
-      heightFrame = 0;
-      const height = Math.ceil(Math.max(
-        document.documentElement.scrollHeight,
-        document.body ? document.body.scrollHeight : 0
-      ));
-      window.parent.postMessage({ type: 'yarmarka-height', height }, '*');
-    });
+  function close(notice) {
+    notice.hidden = true;
+    notice.remove();
   }
 
   function build() {
@@ -45,11 +43,7 @@
     button.type = 'button';
     button.className = 'cookie-notice__button';
     button.textContent = BUTTON;
-    button.addEventListener('click', () => {
-      notice.hidden = true;
-      notice.remove();
-      reportHeight();
-    });
+    button.addEventListener('click', () => close(notice));
 
     inner.append(text, button);
     notice.append(inner);
@@ -59,10 +53,7 @@
   function mount() {
     // Никаких дублей: если плашка уже есть, вторую не создаём.
     if (document.getElementById(ID)) return;
-    // Одного раза за загрузку достаточно, но повторный вызов mount безопасен.
-    const notice = build();
-    document.body.append(notice);
-    reportHeight();
+    document.body.append(build());
   }
 
   if (document.readyState === 'loading') {
@@ -70,10 +61,4 @@
   } else {
     mount();
   }
-
-  // Высота после подгрузки шрифтов/картинок и при изменении ширины.
-  window.addEventListener('load', reportHeight);
-  window.addEventListener('resize', () => {
-    if (document.getElementById(ID)) reportHeight();
-  });
 })();

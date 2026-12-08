@@ -2,14 +2,20 @@
 /**
  * Проверка cookie-плашки ярмарки «4 сезона» через Chrome DevTools Protocol.
  *
+ * Плашка — компактное ПЛАВАЮЩЕЕ уведомление (position: fixed): на компьютере в правом нижнем углу
+ * видимой области, на телефоне — у нижнего края. Она не участвует в потоке страницы, поэтому НЕ
+ * должна добавлять высоту документа и пустых областей под футером.
+ *
  * Что проверяем на КАЖДОЙ странице с документами
  * (index, participants, events, docs-legal, docs-ip, docs-citizens, privacy-policy, public-offer):
  *  - плашка присутствует, текст точный, кнопка «ОК»;
  *  - ровно одна плашка (нет дублей);
+ *  - position: fixed и НЕ последний блок body (не секция сайта);
+ *  - документ с плашкой имеет ту же высоту, что и без неё (нет пустого места под футером);
+ *  - плашка целиком в видимой области и в правом нижнем углу (телефон — у нижнего края);
  *  - при повторном открытии плашка снова на месте (ОК не запоминается);
  *  - ОК скрывает плашку, после перезагрузки она возвращается;
- *  - плашка не перекрывает документы/навигацию (в потоке, последний блок);
- *  - нет горизонтального переполнения на 1440/768/390/360/320;
+ *  - нет горизонтального переполнения на 1440/1280/768/390/360/320;
  *  - 0 ошибок JS.
  *
  * Запуск: node tools/check-cookie-notice.mjs [baseUrl]
@@ -30,6 +36,7 @@ const PAGES = [
 ];
 const VIEWPORTS = [
   [1440, 900, false],
+  [1280, 800, false],
   [768, 1024, true],
   [390, 844, true],
   [360, 780, true],
@@ -97,9 +104,14 @@ const noticeState = `(() => {
   // последний блок в body?
   const kids = Array.from(document.body.children);
   out.isLastInBody = kids[kids.length - 1] === n;
-  // Не перекрывает ли навигацию и документы:
-  // у плашки нет position fixed/sticky и отрицательных отступов, и её прямоугольник
-  // не пересекается с другими блоками body (она в потоке, а не поверх контента).
+  // Плашка плавающая: она законно лежит поверх контента, но не в потоке и не меняет высоту документа.
+  out.docHeightWithNotice = document.documentElement.scrollHeight;
+  (function () {
+    // Высота документа без плашки: плашка вне потока, поэтому высота меняться не должна.
+    n.style.display = 'none';
+    out.docHeightWithoutNotice = document.documentElement.scrollHeight;
+    n.style.display = '';
+  })();
   if (out.rect) {
     out.zIndex = cs.zIndex;
     const body = document.body;
@@ -121,6 +133,9 @@ const noticeState = `(() => {
     out.noticeRange = out.rect.top + '-' + out.rect.bottom;
     out.scrollY = Math.round(window.scrollY);
     out.marginTop = cs.marginTop;
+    out.radius = cs.borderTopLeftRadius;
+    const hit = document.elementFromPoint(Math.round(rect.left + rect.width / 2), Math.round(rect.top + rect.height / 2));
+    out.topElementAtNotice = hit ? (hit.id || String(hit.className || hit.tagName)) : null;
   }
   return out;
 })()`;
@@ -149,13 +164,24 @@ try {
       check(st.count === 1, `${tag}: ровно одна плашка`, "найдено " + st.count);
       check(st.text === TEXT || st.text === TEXT + ".", `${tag}: точный текст`, String(st.text).slice(0, 70));
       check(st.button === "ОК", `${tag}: кнопка «ОК»`, String(st.button));
-      check(st.position !== "fixed", `${tag}: плашка в потоке (не fixed)`, String(st.position));
-      check(st.isLastInBody === true, `${tag}: плашка последний блок в body`);
-      check(st.position === "relative" || st.position === "static",
-        `${tag}: плашка не fixed/sticky (не перекрывает контент)`, String(st.position));
-      check(st.overlapsOtherBlocks === 0, `${tag}: прямоугольник не пересекается с другими блоками`,
-        "пересечений: " + st.overlapsOtherBlocks + " | " + st.overlapDetail + " | плашка " + st.noticeRange + " scrollY " + st.scrollY);
-      check(String(st.marginTop) === "0px", `${tag}: нет отрицательных отступов`, String(st.marginTop));
+      check(st.position === "fixed", `${tag}: плашка плавающая (position: fixed)`, String(st.position));
+      check(st.isLastInBody === false, `${tag}: плашка НЕ секция сайта (не последний блок body)`);
+      check(st.docHeightWithNotice === st.docHeightWithoutNotice,
+        `${tag}: плашка не добавляет высоту документу`,
+        `с плашкой ${st.docHeightWithNotice}, без неё ${st.docHeightWithoutNotice}`);
+      const inView = st.rect && st.rect.top >= 0 && st.rect.bottom <= h + 1 && st.rect.width > 0;
+      check(inView, `${tag}: плашка целиком в видимой области`, JSON.stringify(st.rect) + ` окно ${w}x${h}`);
+      if (w >= 1000) {
+        check(st.rect && (w - st.rect.right) <= 24 && (h - st.rect.bottom) <= 24,
+          `${tag}: десктоп — правый нижний угол`,
+          `отступ справа ${w - st.rect.right}, снизу ${h - st.rect.bottom}`);
+      } else if (w < 700) {
+        check(st.rect && (h - st.rect.bottom) <= 20,
+          `${tag}: телефон — у нижнего края`, `отступ снизу ${h - st.rect.bottom}`);
+      }
+      check(st.topElementAtNotice === "cookie-notice",
+        `${tag}: плашка верхняя в своей точке (кликабельна)`, String(st.topElementAtNotice));
+      check(parseFloat(st.radius) >= 10, `${tag}: скруглённые углы`, String(st.radius));
       // Плашка не должна добавлять переполнение: убираем её и сравниваем ширину документа.
       const overflow = await ev(`(() => {
         const before = document.documentElement.scrollWidth;
