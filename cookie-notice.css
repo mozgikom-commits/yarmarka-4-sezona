@@ -23,7 +23,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 14px;
   margin: 0;
   background: rgba(0, 0, 0, .6);
   box-sizing: border-box;
@@ -47,8 +47,11 @@
 
 /* Карточка по центру */
 .cookie-notice__card {
-  width: 100%;
-  max-width: 520px;
+  /* Ширина: 520px на компьютере, во всю ширину с отступами на телефоне и планшете (<=760px).
+     Вид задаётся в свёртке ширины, а не медиазапросом: сайт открывается в iframe Tilda, и
+     браузер считает медиазапросы внутри кросс-доменного кадра по самому широкому окну —
+     на планшете карточка иначе оставалась узкой. */
+  width: clamp(272px, 100% - 0px, 520px);
   max-height: calc(100vh - 40px);
   overflow: auto;
   padding: 26px 28px 24px;
@@ -107,34 +110,30 @@
   outline-offset: 2px;
 }
 
-/* Телефон и планшет: карточка во всю ширину с отступами */
-@media (max-width: 760px) {
-  .cookie-notice {
-    padding: 14px;
-  }
+/* Телефон и планшет (окно уже 760px).
+   Медиазапросы внутри iframe Tilda ненадёжны (браузер считает их по самому широкому окну),
+   поэтому «мобильный» вид включается через свёртку ширины: на широком экране она даёт
+   ровно телефонные значения, ниже 760px — чуть компактнее. */
+.cookie-notice__card {
+  max-height: calc(100vh - 28px);
+  padding: clamp(18px, 28px + (100vw - 760px) * 0.0132, 28px)
+           clamp(18px, 28px + (100vw - 760px) * 0.0132, 28px)
+           clamp(18px, 24px + (100vw - 760px) * 0.008, 24px);
+  border-radius: 16px;
+}
 
-  .cookie-notice__card {
-    max-width: none;
-    max-height: calc(100vh - 28px);
-    padding: 20px 18px 18px;
-    border-radius: 16px;
-  }
+.cookie-notice__title {
+  font-size: clamp(17px, 19px + (100vw - 760px) * 0.0027, 19px);
+}
 
-  .cookie-notice__title {
-    font-size: 17px;
-    margin-bottom: 8px;
-  }
+.cookie-notice__text {
+  font-size: clamp(14.5px, 15px + (100vw - 760px) * 0.00066, 15px);
+}
 
-  .cookie-notice__text {
-    font-size: 14.5px;
-    margin-bottom: 16px;
-  }
-
-  .cookie-notice__button {
-    width: 100%;
-    min-height: 48px;
-    font-size: 16px;
-  }
+.cookie-notice__button {
+  width: 100%;
+  min-height: 48px;
+  font-size: clamp(15px, 16px - (100vw - 760px) * 0.0013, 16px);
 }
 
 /* Печать: окно не попадает в документ */
