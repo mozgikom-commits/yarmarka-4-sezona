@@ -107,8 +107,8 @@
   outline-offset: 2px;
 }
 
-/* Телефон: карточка во всю ширину с отступами */
-@media (max-width: 640px) {
+/* Телефон и планшет: карточка во всю ширину с отступами */
+@media (max-width: 760px) {
   .cookie-notice {
     padding: 14px;
   }
