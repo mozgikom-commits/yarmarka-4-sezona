@@ -1,81 +1,101 @@
-/* Cookie-плашка ярмарки «4 сезона» (приказ владельца 08.12.2026, переработка 08.12.2026 P0).
-   Компактное ПЛАВАЮЩЕЕ уведомление в углу видимой области экрана.
-   Не участвует в потоке страницы: не добавляет высоту, не создаёт пустых областей и не мешает
-   прокрутке. Внутри iframe Tilda T123 привязка идёт к вьюпорту кадра (то есть к видимой области
-   окна пользователя), поэтому плашка остаётся на месте при прокрутке.
-   Показывается при каждом открытии страницы: ничего не запоминаем и не сохраняем. */
+/* Cookie-уведомление ярмарки «4 сезона» — модальное окно по центру экрана
+   (приказ владельца 08.12.2026, вторая редакция).
+   Окно не участвует в потоке страницы: высота сайта заканчивается по нижнему краю футера,
+   пустых областей под футером нет. Внутри iframe Tilda T123 привязка идёт к вьюпорту кадра —
+   это и есть видимая область окна пользователя, поэтому окно стоит по центру экрана. */
 
 .cookie-notice[hidden] {
   display: none !important;
 }
 
+/* Затемнение на весь экран */
 .cookie-notice {
-  /* Фирменные цвета сайта: кремовый фон, зелёная кнопка, коричневый текст, оранжевый фокус */
   --cn-paper: #fffdf7;
   --cn-green: #267437;
   --cn-green-dark: #1d572b;
   --cn-orange: #ef7900;
   --cn-ink: #2f372d;
+  --cn-muted: #657267;
   --cn-line: #eadfcb;
   position: fixed;
-  right: 20px;
-  bottom: 20px;
-  left: auto;
-  z-index: 2147483000;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(430px, calc(100vw - 40px));
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
   margin: 0;
-  padding: 12px 14px 12px 16px;
-  border: 1px solid var(--cn-line);
-  border-left: 4px solid var(--cn-green);
-  border-radius: 14px;
-  background: var(--cn-paper);
-  box-shadow: 0 12px 30px rgba(62, 36, 23, .18), 0 2px 6px rgba(62, 36, 23, .10);
-  color: var(--cn-ink);
+  background: rgba(0, 0, 0, .6);
+  box-sizing: border-box;
   font-family: Arial, "Helvetica Neue", sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
-  text-align: left;
-  animation: cookie-notice-in .22s ease-out;
+  animation: cookie-fade-in .18s ease-out;
 }
 
 .cookie-notice * {
   box-sizing: border-box;
 }
 
-@keyframes cookie-notice-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+@keyframes cookie-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
-.cookie-notice__inner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+@keyframes cookie-card-in {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Карточка по центру */
+.cookie-notice__card {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 26px 28px 24px;
+  border: 1px solid var(--cn-line);
+  border-radius: 18px;
+  background: var(--cn-paper);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  color: var(--cn-ink);
+  text-align: left;
+  animation: cookie-card-in .22s ease-out;
+}
+
+.cookie-notice__title {
+  margin: 0 0 10px;
+  padding: 0 0 0 14px;
+  border-left: 4px solid var(--cn-green);
+  color: var(--cn-green-dark);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .cookie-notice__text {
-  margin: 0;
-  min-width: 0;
+  margin: 0 0 20px;
   color: var(--cn-ink);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .cookie-notice__button {
-  flex: none;
-  min-width: 56px;
-  min-height: 34px;
-  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 46px;
+  padding: 12px 26px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--cn-green);
   color: #fffdf7;
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: .02em;
+  letter-spacing: .01em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease;
 }
 
 .cookie-notice__button:hover {
@@ -87,32 +107,37 @@
   outline-offset: 2px;
 }
 
-/* Телефон: компактная плашка у нижнего края экрана на всю доступную ширину. */
+/* Телефон: карточка во всю ширину с отступами */
 @media (max-width: 640px) {
   .cookie-notice {
-    right: 10px;
-    bottom: 10px;
-    left: 10px;
-    width: auto;
-    max-width: none;
-    padding: 10px 12px;
-    border-radius: 13px;
-    font-size: 12.5px;
-    line-height: 1.4;
+    padding: 14px;
   }
 
-  .cookie-notice__inner {
-    gap: 10px;
+  .cookie-notice__card {
+    max-width: none;
+    max-height: calc(100vh - 28px);
+    padding: 20px 18px 18px;
+    border-radius: 16px;
+  }
+
+  .cookie-notice__title {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .cookie-notice__text {
+    font-size: 14.5px;
+    margin-bottom: 16px;
   }
 
   .cookie-notice__button {
-    min-width: 54px;
-    min-height: 36px;
-    padding: 6px 14px;
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
   }
 }
 
-/* Печать: уведомление не должно попадать в документ. */
+/* Печать: окно не попадает в документ */
 @media print {
   .cookie-notice {
     display: none !important;
@@ -120,7 +145,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cookie-notice {
+  .cookie-notice,
+  .cookie-notice__card {
     animation: none !important;
     transition: none !important;
   }
