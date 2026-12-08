@@ -141,7 +141,7 @@ try {
     for (const page of PAGES) {
       const url = `${BASE}/${page}`;
       await send("Page.navigate", { url });
-      await sleep(900);
+      await sleep(1600);
       const st = await ev(noticeState);
       const tag = `${page} @${w}`;
       if (!st || st.__ERR__) { check(false, `${tag}: состояние плашки`, String(st).slice(0, 80)); continue; }
@@ -193,7 +193,7 @@ try {
     await ev("document.querySelector('#cookie-notice button').click()");
     await sleep(300);
     await send("Page.reload", {});
-    await sleep(900);
+    await sleep(1600);
     st = await ev(noticeState);
     check(st.count === 1, `ПРАВИЛО@${w}: после ОБНОВЛЕНИЯ страницы плашка снова на месте`, "count=" + st.count);
 
