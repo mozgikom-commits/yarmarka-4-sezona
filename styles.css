@@ -104,6 +104,9 @@ button, input, select { font: inherit; }
 .legal-links b { font: 700 16px/1.35 var(--serif); }
 .legal-links i { color: var(--green-dark); font-size: 20px; font-style: normal; }
 .legal-links .registry-status { color: #57584e; font-size: 14px; }
+/* Постоянная информационная плашка раздела документов (приказ владельца 14.12.2026).
+   Часть страницы, не всплывающее окно: без кнопки закрытия, всегда на месте, не зависит от cookie. */
+.docs-notice { margin: 0 0 20px; padding: 11px 14px 11px 16px; border-left: 4px solid var(--orange); border-radius: 0 12px 12px 0; background: rgba(255, 253, 247, .82); color: var(--brown); font: 600 14px/1.45 var(--sans); }
 
 .registry-section { padding-bottom: 62px; }
 .registry-panel { max-width: 1050px; margin: auto; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }

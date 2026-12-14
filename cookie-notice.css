@@ -1,103 +1,106 @@
-/* Cookie-уведомление ярмарки «4 сезона» — модальное окно по центру экрана
-   (приказ владельца 08.12.2026, третья редакция).
-   Окно фиксированное (position: fixed; z-index: 99999) и не участвует в потоке страницы:
-   высота сайта заканчивается по нижнему краю футера, пустых белых областей под футером нет.
+/* Cookie-уведомление ярмарки «4 сезона» — компактная плашка в нижней части экрана.
+   Правило владельца от 14.12.2026: обычная механика согласия (показать один раз, «Принять»,
+   выбор запоминается в браузере). Прежнее правило 08.12.2026 «показывать при каждой загрузке»
+   отменено.
+
+   Плашка фиксированная (position: fixed) и в поток страницы не входит: высота сайта заканчивается
+   по нижнему краю футера, пустого белого поля под футером нет. Затемнения нет, сайт не блокируется,
+   ничего не перекрывается, кроме нижней полосы экрана.
    Внутри iframe Tilda T123 привязка идёт к вьюпорту кадра — это и есть видимая область окна
-   пользователя, поэтому окно стоит по центру экрана. Показывается при каждой загрузке страницы. */
+   пользователя. Медиазапросы внутри кросс-доменного кадра браузер считает по самому широкому окну,
+   поэтому «мобильный» вид включается свёрткой ШИРИНЫ (--cn-w), а не медиазапросом. */
 
 .cookie-notice[hidden] {
   display: none !important;
 }
 
-/* Затемнение на весь экран */
+/* Нижняя полоса: во всю ширину кадра, во всю ширину экрана */
 .cookie-notice {
   --cn-w: 520px;
-  --cn-paper: #fffdf7;
-  --cn-green: #267437;
-  --cn-green-dark: #1d572b;
+  --cn-dark: #23281f;
+  --cn-dark-deep: #1a1e17;
+  --cn-line: rgba(255, 253, 247, .14);
+  --cn-cream: #fff8e9;
+  --cn-muted: #cfd6c4;
+  --cn-green: #3f9a56;
+  --cn-green-dark: #2f7d43;
   --cn-orange: #ef7900;
-  --cn-ink: #2f372d;
-  --cn-muted: #657267;
-  --cn-line: #eadfcb;
   position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 14px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
   margin: 0;
-  background: rgba(0, 0, 0, .6);
+  background: var(--cn-dark);
+  border-top: 1px solid var(--cn-line);
+  box-shadow: 0 -8px 24px rgba(26, 30, 23, .18);
   box-sizing: border-box;
   font-family: Arial, "Helvetica Neue", sans-serif;
-  animation: cookie-fade-in .18s ease-out;
+  animation: cookie-slide-in .2s ease-out;
 }
 
 .cookie-notice * {
   box-sizing: border-box;
 }
 
-@keyframes cookie-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+@keyframes cookie-slide-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes cookie-card-in {
-  from { opacity: 0; transform: translateY(10px) scale(.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-/* Карточка по центру */
+/* Карточка: на компьютере — одна строка, на телефоне — текст и кнопка друг под другом */
 .cookie-notice__card {
   --cn-w: 100%;
-  /* Ширина: 520px на компьютере, во всю ширину с отступами на телефоне и планшете (<=760px).
-     Вид задаётся в свёртке ширины, а не медиазапросом: сайт открывается в iframe Tilda, и
-     браузер считает медиазапросы внутри кросс-доменного кадра по самому широкому окну —
-     на планшете карточка иначе оставалась узкой. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   width: 100%;
-  max-width: 520px;
-  max-height: calc(100vh - 40px);
-  overflow: auto;
-  padding: 26px 28px 24px;
-  border: 1px solid var(--cn-line);
-  border-radius: 18px;
-  background: var(--cn-paper);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
-  color: var(--cn-ink);
+  max-width: 1080px;
+  margin: 0 auto;
+  color: var(--cn-cream);
   text-align: left;
-  animation: cookie-card-in .22s ease-out;
 }
 
 .cookie-notice__title {
-  margin: 0 0 10px;
-  padding: 0 0 0 14px;
-  border-left: 4px solid var(--cn-green);
-  color: var(--cn-green-dark);
-  font-size: 19px;
+  margin: 0;
+  padding: 0 0 0 10px;
+  border-left: 3px solid var(--cn-green);
+  color: var(--cn-cream);
+  font-size: clamp(14px, var(--cn-w) * 0.028, 15px);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .cookie-notice__text {
-  margin: 0 0 20px;
-  color: var(--cn-ink);
-  font-size: 15px;
-  line-height: 1.5;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--cn-muted);
+  font-size: clamp(13.5px, var(--cn-w) * 0.026, 15px);
+  line-height: 1.4;
 }
 
 .cookie-notice__button {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 132px;
-  min-height: 46px;
-  padding: 12px 26px;
+  min-width: 96px;
+  min-height: 38px;
+  padding: 8px 20px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--cn-green);
-  color: #fffdf7;
+  color: #fff;
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: .01em;
   cursor: pointer;
@@ -114,33 +117,26 @@
   outline-offset: 2px;
 }
 
-/* Телефон и планшет (окно уже 760px): карточка во всю ширину с отступами 14px по краям.
-   Медиазапросы внутри iframe Tilda ненадёжны — браузер считает их по самому широкому окну,
-   поэтому «мобильный» вид включается свёрткой ШИРИНЫ, а не медиазапросом:
-   при --cn-w = 520px она даёт ровно компьютерные значения, ниже 760px — компактнее. */
-.cookie-notice__card {
-  max-height: calc(100vh - 28px);
-  padding: clamp(18px, var(--cn-w) * 0.0538, 28px)
-           clamp(18px, var(--cn-w) * 0.0538, 28px)
-           clamp(18px, var(--cn-w) * 0.0462, 24px);
-  border-radius: 16px;
+/* Телефон (окно уже 600px): текст на всю ширину, кнопка — крупная, удобная для пальца */
+@media (max-width: 600px) {
+  .cookie-notice__card {
+    gap: 8px;
+  }
+  .cookie-notice__title {
+    font-size: 14px;
+  }
+  .cookie-notice__text {
+    flex: 1 1 100%;
+    font-size: 13.5px;
+  }
+  .cookie-notice__button {
+    width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+  }
 }
 
-.cookie-notice__title {
-  font-size: clamp(17px, var(--cn-w) * 0.0365, 19px);
-}
-
-.cookie-notice__text {
-  font-size: clamp(14.5px, var(--cn-w) * 0.0288, 15px);
-}
-
-.cookie-notice__button {
-  width: 100%;
-  min-height: 48px;
-  font-size: clamp(15px, var(--cn-w) * 0.0308, 16px);
-}
-
-/* Печать: окно не попадает в документ */
+/* Печать: плашка не попадает в документ */
 @media print {
   .cookie-notice {
     display: none !important;
@@ -148,8 +144,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cookie-notice,
-  .cookie-notice__card {
+  .cookie-notice {
     animation: none !important;
     transition: none !important;
   }
